@@ -1,4 +1,4 @@
-import { formatDate } from '../utils/formatters.js';
+import { formatDate, formatPlaytime } from '../utils/formatters.js';
 import { renderServer, renderError } from '../utils/renderers.js';
 import { renderCapsTable, renderMapLink } from '../utils/tables.js';
 import { sanitize } from '../utils/sanitize.js';
@@ -110,6 +110,10 @@ function renderPlayerInfo(player, servers) {
                         <button class="sort-trigger" id="profileServerBtn" type="button">${sanitize(btnLabel)}</button>
                         <div class="sort-options" id="profileServerDropdown">${dropdownHtml}</div>
                     </div>
+                </div>
+                <div class="profile-playtime">
+                    <div>Playtime: <strong>${formatPlaytime(player.playtime)}</strong></div>
+                    <div>Playtime Rank: <strong>${player.playtime_rank ? `#${Number(player.playtime_rank)}` : '-'}</strong></div>
                 </div>
             </div>
         </div>

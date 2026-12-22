@@ -14,6 +14,14 @@ export function formatTime(ms) {
     return `${mm}:${ss}:${ms3}`;
 }
 
+export function formatPlaytime(seconds) {
+    const total = Number(seconds) || 0;
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+
+    return h > 0 ? `${h}h ${m}m` : `${m}m ${total % 60}s`;
+}
+
 export function formatDate(epoch) {
     if (!epoch) return "-";
 
