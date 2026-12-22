@@ -417,3 +417,25 @@ input[type="submit"] {
 .sort-options.open {
     display: block;
 }
+
+.not-found {
+    padding: 10px 0 20px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.not-found h1 {
+    margin: 0 0 10px;
+}
+
+.not-found img {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    /* The artwork is white, so it is inverted on the light theme */
+    filter: invert(1);
+}
+
+html.dark .not-found img {
+    filter: none;
+}

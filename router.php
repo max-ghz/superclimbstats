@@ -28,16 +28,15 @@ if ($path === '/') $path = '/index.html';
 $valid = preg_match('#^(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$#D', $path) && is_file(__DIR__ . $path);
 $ext   = pathinfo($path, PATHINFO_EXTENSION);
 
-if ($valid && preg_match('#^/api/(?!core/(bootstrap|cache|config|db)\.php)[a-z]+/\w+\.php$#Di', $path)) {
+if ($valid && preg_match('#^/api/(?!core/(bootstrap|cache|config|db|queries)\.php)[a-z]+/\w+\.php$#Di', $path)) {
     require __DIR__ . $path;
     return;
 }
 
 if (!$valid || !isset(MIME_TYPES[$ext])) {
     http_response_code(404);
-    header('Content-Type: text/plain');
-    echo 'Not Found';
-    return;
+    $path = '/404.html';
+    $ext  = 'html';
 }
 
 header('Content-Type: ' . MIME_TYPES[$ext]);

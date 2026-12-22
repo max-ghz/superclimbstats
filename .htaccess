@@ -1,11 +1,12 @@
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 # Hidden files (.git, .env), maintenance scripts and internal PHP files
 RedirectMatch 404 "/\.(?!well-known/)"
 RedirectMatch 404 "(?i)^/scripts(/|$)"
 RedirectMatch 404 "(?i)^/router\.php"
-RedirectMatch 404 "(?i)^/api/core/(bootstrap|cache|config|db)\.php"
+RedirectMatch 404 "(?i)^/api/core/(bootstrap|cache|config|db|queries)\.php"
 
 # Databases (including SQLite side files), dumps, logs and docs
 <FilesMatch "(?i)\.((db|sqlite3?)(-(wal|shm|journal))?|sql|py|log|md|bak)$">

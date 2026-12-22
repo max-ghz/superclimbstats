@@ -26,7 +26,7 @@ php -S localhost:8000 router.php
 The router blocks access to files such as `global.db`. Without it, the development server lets anyone download them. Do not use the development server in production.
 
 ## Roadmap
-- [ ] 404 Not Found page
+- [x] 404 Not Found page
 - [ ] Webkit scrollbar
 - [x] Playtime ranking
 - [x] Events page where players can see when they gained or lost a medal.
