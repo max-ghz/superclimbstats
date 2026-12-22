@@ -9,5 +9,3 @@ export function sanitize(value) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 }
-
-export const sanitizeAttr = sanitize;

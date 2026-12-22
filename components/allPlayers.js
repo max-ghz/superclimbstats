@@ -1,14 +1,14 @@
 import { formatDate } from '../utils/formatters.js';
-import { renderServer } from '../utils/renderers.js';
+import { renderServer, renderError } from '../utils/renderers.js';
 import { renderPagination } from '../utils/pagination.js';
-import { fetchServers } from '../api/core/apiClient.js';
-import { sanitize, sanitizeAttr } from '../utils/sanitize.js';
+import { getJson } from '../api/core/apiClient.js';
+import { setupServerFilter } from '../utils/serverFilter.js';
+import { sanitize } from '../utils/sanitize.js';
 
 let currentPage = 1;
 let currentServerFilter = 'all';
 let currentSearch = '';
 let currentSort = 'unique_caps';
-let serversList = [];
 
 export async function loadAllPlayers(page = 1, serverId = null, search = null, sort = null) {
     try {
@@ -20,9 +20,7 @@ export async function loadAllPlayers(page = 1, serverId = null, search = null, s
         const serverParam = currentServerFilter === 'all' ? '' : `&server=${currentServerFilter}`;
         const searchParam = currentSearch ? `&search=${encodeURIComponent(currentSearch)}` : '';
         const sortParam = `&sort=${currentSort}`;
-        const res = await fetch(`/api/players/allPlayers.php?page=${page}${serverParam}${searchParam}${sortParam}`);
-
-        const json = await res.json();
+        const json = await getJson(`/api/players/allPlayers.php?page=${page}${serverParam}${searchParam}${sortParam}`);
         const data = json.data || [];
         const pagination = json.pagination || {};
 
@@ -91,50 +89,14 @@ export async function loadAllPlayers(page = 1, serverId = null, search = null, s
 
     } catch (err) {
         console.error("All players error:", err);
+        renderError("allPlayers", err);
     }
 }
 
-export async function initServerFilterPlayers() {
-    const btn = document.getElementById("serverFilterBtnPlayers");
-    const dropdown = document.getElementById("serverDropdownPlayers");
-
-    if (!btn || !dropdown) return;
-
-    try {
-        serversList = await fetchServers();
-
-        let html = '<div class="active" data-server="all">All Servers</div>';
-        serversList.forEach(server => {
-            html += `<div data-server="${Number(server.id)}" data-name="${sanitizeAttr(server.name)}">${renderServer(Number(server.id), server.name)}</div>`;
-        });
-        dropdown.innerHTML = html;
-    } catch (err) {
-        console.error("Failed to load servers:", err);
-    }
-
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-        dropdown.classList.remove('open');
-    });
-
-    dropdown.addEventListener('click', (e) => {
-        const item = e.target.closest('div[data-server]');
-        if (!item) return;
-
-        e.stopPropagation();
-
-        const serverId = item.dataset.server;
-        const serverName = item.dataset.name;
-        loadAllPlayers(1, serverId);
-        dropdown.classList.remove('open');
-
-        dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
-        item.classList.add('active');
-
-        btn.innerHTML = serverId === 'all' ? 'All Servers' : renderServer(Number(serverId), serverName);
+export function initServerFilterPlayers() {
+    return setupServerFilter({
+        buttonId: "serverFilterBtnPlayers",
+        dropdownId: "serverDropdownPlayers",
+        onSelect: (serverId) => loadAllPlayers(1, serverId)
     });
 }

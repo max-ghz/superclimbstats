@@ -1,7 +1,7 @@
 import './theme.js';
 import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer } from '../utils/renderers.js';
-import { fetchInitialCaps } from '../api/core/apiClient.js';
+import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
+import { getJson, fetchServers, fetchInitialCaps } from '../api/core/apiClient.js';
 import { sanitize } from '../utils/sanitize.js';
 
 const SERVER_INFO = {
@@ -30,8 +30,7 @@ async function loadServerStats(serverId = 'all') {
 
     try {
         const param = serverId !== 'all' ? `?server=${serverId}` : '';
-        const res = await fetch(`/api/core/stats.php${param}`);
-        const s = await res.json();
+        const s = await getJson(`/api/core/stats.php${param}`);
 
         let html = '';
 
@@ -69,6 +68,7 @@ async function loadServerStats(serverId = 'all') {
         container.innerHTML = html;
     } catch (err) {
         console.error('Server stats error:', err);
+        renderError('serverStats', err);
     }
 
     await loadServerLatestCaps(serverId, serverInfo);
@@ -130,18 +130,21 @@ async function loadServerLatestCaps(serverId = 'all', serverInfo = null) {
             </section>`;
     } catch (err) {
         console.error('Server latest caps error:', err);
+        renderError('serverLatestCaps', err);
     }
 }
 
 async function initServerTabs() {
     const tabsEl = document.getElementById('serverTabs');
 
-    const res = await fetch('/api/core/servers.php');
-    const servers = await res.json();
+    const servers = await fetchServers().catch((err) => {
+        console.error('Failed to load servers:', err);
+        return [];
+    });
 
     const tabs = [
         { id: 'all', name: 'Combined', flag: null },
-        ...(Array.isArray(servers) ? servers : []).map(s => ({
+        ...servers.map(s => ({
             id: s.id,
             name: s.name,
             flag: SERVER_FLAGS[s.id] ?? null

@@ -1,6 +1,8 @@
 import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer } from '../utils/renderers.js';
-import { sanitize, sanitizeAttr } from '../utils/sanitize.js';
+import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
+import { sanitize } from '../utils/sanitize.js';
+import { renderPagination } from '../utils/pagination.js';
+import { getJson } from '../api/core/apiClient.js';
 
 let currentUsername = '';
 let currentServerFilter = 'all';
@@ -14,15 +16,7 @@ export async function loadPlayerProfile(username, page = 1, serverId = null) {
         const params = new URLSearchParams({ page });
         if (currentServerFilter !== 'all') params.set('server', currentServerFilter);
 
-        const res = await fetch(`/api/details/playerProfile.php?username=${encodeURIComponent(username)}&${params}`);
-
-        if (!res.ok) {
-            const error = await res.json();
-            document.getElementById("playerInfo").innerHTML = `<p class="text-error">Error: ${sanitize(error.error || 'Player not found')}</p>`;
-            return;
-        }
-
-        const json = await res.json();
+        const json = await getJson(`/api/details/playerProfile.php?username=${encodeURIComponent(username)}&${params}`);
 
         const player = json.player || {};
         const caps = json.caps || [];
@@ -31,11 +25,14 @@ export async function loadPlayerProfile(username, page = 1, serverId = null) {
 
         renderPlayerInfo(player, servers);
         renderPlayerCaps(caps);
-        renderPagination(pagination);
+        renderPagination({
+            pagination: pagination.totalPages > 1 ? pagination : null,
+            onPageChange: (p) => loadPlayerProfile(currentUsername, p)
+        });
 
     } catch (err) {
         console.error("Player profile error:", err);
-        document.getElementById("playerInfo").innerHTML = `<p class="text-error">Error loading player profile</p>`;
+        renderError("playerInfo", err);
     }
 }
 
@@ -60,7 +57,7 @@ function renderPlayerInfo(player, servers) {
     let dropdownHtml = `<div class="${currentServerFilter === 'all' ? 'active' : ''}" data-server="all">Combined</div>`;
     servers.forEach(s => {
         const active = String(s.server_id) === String(currentServerFilter) ? 'active' : '';
-        dropdownHtml += `<div class="${active}" data-server="${sanitizeAttr(String(s.server_id))}">${renderServer(s.server_id, s.server)}</div>`;
+        dropdownHtml += `<div class="${active}" data-server="${sanitize(s.server_id)}">${renderServer(s.server_id, s.server)}</div>`;
     });
 
     container.innerHTML = `
@@ -162,68 +159,4 @@ function renderPlayerCaps(caps) {
     });
 
     container.innerHTML = html;
-}
-
-function renderPagination(pagination) {
-    const container = document.getElementById("pagination");
-
-    if (!pagination || !pagination.totalPages || pagination.totalPages <= 1) {
-        container.innerHTML = '';
-        return;
-    }
-
-    const { currentPage, totalPages } = pagination;
-
-    let html = '<div class="pagination">';
-
-    if (currentPage > 1) {
-        html += `<a href="#" class="page-link" data-page="${currentPage - 1}">&laquo; Prev</a>`;
-    }
-
-    const maxVisible = 7;
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
-
-    if (endPage - startPage < maxVisible - 1) {
-        startPage = Math.max(1, endPage - maxVisible + 1);
-    }
-
-    if (startPage > 1) {
-        html += `<a href="#" class="page-link" data-page="1">1</a>`;
-        if (startPage > 2) {
-            html += `<span class="page-ellipsis">...</span>`;
-        }
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-        if (i === currentPage) {
-            html += `<span class="page-link active">${i}</span>`;
-        } else {
-            html += `<a href="#" class="page-link" data-page="${i}">${i}</a>`;
-        }
-    }
-
-    if (endPage < totalPages) {
-        if (endPage < totalPages - 1) {
-            html += `<span class="page-ellipsis">...</span>`;
-        }
-        html += `<a href="#" class="page-link" data-page="${totalPages}">${totalPages}</a>`;
-    }
-
-    if (currentPage < totalPages) {
-        html += `<a href="#" class="page-link" data-page="${currentPage + 1}">Next &raquo;</a>`;
-    }
-
-    html += '</div>';
-
-    container.innerHTML = html;
-
-    container.querySelectorAll('.page-link[data-page]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const page = parseInt(link.getAttribute('data-page'));
-            loadPlayerProfile(currentUsername, page);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    });
 }

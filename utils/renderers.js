@@ -1,5 +1,10 @@
 import { sanitize } from './sanitize.js';
 
+export function renderError(containerId, err) {
+    const container = document.getElementById(containerId);
+    if (container) container.innerHTML = `<p class="text-error">Failed to load data: ${sanitize(err.message)}</p>`;
+}
+
 export function renderTeam(team) {
     if (team == 1) {
         return `<img src="images/tables/alpha.gif" alt="alpha">`;

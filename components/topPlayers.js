@@ -1,12 +1,12 @@
 import { formatDate } from '../utils/formatters.js';
-import { renderServer } from '../utils/renderers.js';
-import { fetchTopPlayers, fetchServers } from '../api/core/apiClient.js';
-import { sanitize, sanitizeAttr } from '../utils/sanitize.js';
+import { renderServer, renderError } from '../utils/renderers.js';
+import { fetchTopPlayers } from '../api/core/apiClient.js';
+import { setupServerFilter } from '../utils/serverFilter.js';
+import { sanitize } from '../utils/sanitize.js';
 
 let currentServerFilter = 'all';
 let currentSearch = '';
 let currentSort = 'unique_caps';
-let serversList = [];
 
 export async function loadTopPlayers(serverId = 'all', search = null, sort = null) {
     try {
@@ -60,50 +60,14 @@ export async function loadTopPlayers(serverId = 'all', search = null, sort = nul
 
     } catch (err) {
         console.error("Top players error:", err);
+        renderError("topPlayers", err);
     }
 }
 
-export async function initServerFilter() {
-    const btn = document.getElementById("serverFilterBtn");
-    const dropdown = document.getElementById("serverDropdown");
-
-    if (!btn || !dropdown) return;
-
-    try {
-        serversList = await fetchServers();
-
-        let html = '<div class="active" data-server="all">All Servers</div>';
-        serversList.forEach(server => {
-            html += `<div data-server="${Number(server.id)}" data-name="${sanitizeAttr(server.name)}">${renderServer(Number(server.id), server.name)}</div>`;
-        });
-        dropdown.innerHTML = html;
-    } catch (err) {
-        console.error("Failed to load servers:", err);
-    }
-
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-        dropdown.classList.remove('open');
-    });
-
-    dropdown.addEventListener('click', (e) => {
-        const item = e.target.closest('div[data-server]');
-        if (!item) return;
-
-        e.stopPropagation();
-
-        const serverId = item.dataset.server;
-        const serverName = item.dataset.name;
-        loadTopPlayers(serverId);
-        dropdown.classList.remove('open');
-
-        dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
-        item.classList.add('active');
-
-        btn.innerHTML = serverId === 'all' ? 'All Servers' : renderServer(Number(serverId), serverName);
+export function initServerFilter() {
+    return setupServerFilter({
+        buttonId: "serverFilterBtn",
+        dropdownId: "serverDropdown",
+        onSelect: (serverId) => loadTopPlayers(serverId)
     });
 }

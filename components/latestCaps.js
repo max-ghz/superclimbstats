@@ -1,5 +1,5 @@
 import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer } from '../utils/renderers.js';
+import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
 import { fetchLatestCaps } from '../api/core/apiClient.js';
 import { sanitize } from '../utils/sanitize.js';
 
@@ -50,5 +50,6 @@ export async function loadLatestCaps() {
 
     } catch (err) {
         console.error("Latest caps error:", err);
+        renderError("latestCaps", err);
     }
 }

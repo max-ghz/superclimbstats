@@ -1,8 +1,9 @@
 import { renderPagination } from '../utils/pagination.js';
 import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderServer, renderStatus, renderPosition, renderTeam } from '../utils/renderers.js';
-import { sanitize, sanitizeAttr } from '../utils/sanitize.js';
-import { fetchServers } from '../api/core/apiClient.js';
+import { renderServer, renderStatus, renderPosition, renderTeam, renderError } from '../utils/renderers.js';
+import { sanitize } from '../utils/sanitize.js';
+import { getJson } from '../api/core/apiClient.js';
+import { setupServerFilter } from '../utils/serverFilter.js';
 
 let currentMapName = '';
 let currentServerFilter = 'all';
@@ -18,8 +19,7 @@ export async function loadMapInfo(mapName, page = 1, serverId = null) {
         const params = new URLSearchParams({ map: mapName, page });
         if (currentServerFilter !== 'all') params.set('server', currentServerFilter);
 
-        const res = await fetch(`/api/details/mapInfo.php?${params}`);
-        const json = await res.json();
+        const json = await getJson(`/api/details/mapInfo.php?${params}`);
 
         const rows = json.data || [];
         const pagination = json.pagination || {};
@@ -65,51 +65,14 @@ export async function loadMapInfo(mapName, page = 1, serverId = null) {
 
     } catch (err) {
         console.error(err);
-        container.innerHTML = "Failed to load map stats.";
+        renderError("mapInfo", err);
     }
 }
 
-export async function initMapServerFilter() {
-    const btn = document.getElementById("mapServerFilterBtn");
-    const dropdown = document.getElementById("mapServerDropdown");
-
-    if (!btn || !dropdown) return;
-
-    try {
-        const servers = await fetchServers();
-
-        let html = '<div class="active" data-server="all">All Servers</div>';
-        servers.forEach(server => {
-            html += `<div data-server="${Number(server.id)}" data-name="${sanitizeAttr(server.name)}">${renderServer(Number(server.id), server.name)}</div>`;
-        });
-        dropdown.innerHTML = html;
-    } catch (err) {
-        console.error("Failed to load servers:", err);
-    }
-
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-        dropdown.classList.remove('open');
-    });
-
-    dropdown.addEventListener('click', (e) => {
-        const item = e.target.closest('div[data-server]');
-        if (!item) return;
-
-        e.stopPropagation();
-
-        const serverId = item.dataset.server;
-        const serverName = item.dataset.name;
-        loadMapInfo(currentMapName, 1, serverId);
-        dropdown.classList.remove('open');
-
-        dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
-        item.classList.add('active');
-
-        btn.innerHTML = serverId === 'all' ? 'All Servers' : renderServer(Number(serverId), serverName);
+export function initMapServerFilter() {
+    return setupServerFilter({
+        buttonId: "mapServerFilterBtn",
+        dropdownId: "mapServerDropdown",
+        onSelect: (serverId) => loadMapInfo(currentMapName, 1, serverId)
     });
 }

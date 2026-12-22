@@ -1,21 +1,20 @@
 import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer } from '../utils/renderers.js';
+import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
 import { renderPagination } from '../utils/pagination.js';
-import { fetchServers } from '../api/core/apiClient.js';
-import { sanitize, sanitizeAttr } from '../utils/sanitize.js';
+import { getJson } from '../api/core/apiClient.js';
+import { setupServerFilter } from '../utils/serverFilter.js';
+import { sanitize } from '../utils/sanitize.js';
 
 let currentPage = 1;
 let currentServerFilter = 'all';
 let currentSearch = '';
-let serversList = [];
 
 export async function loadCapsStats(serverId = 'all') {
     const container = document.getElementById('capsStats');
     if (!container) return;
     try {
         const param = serverId !== 'all' ? `?server=${serverId}` : '';
-        const res = await fetch(`/api/core/stats.php${param}`);
-        const s = await res.json();
+        const s = await getJson(`/api/core/stats.php${param}`);
         container.innerHTML = `
             <div class="stat-item">Total Recorded Caps: <span class="stat-value">${s.total_caps.toLocaleString()}</span></div>
             <div class="stat-item">Total Recorded Maps: <span class="stat-value">${s.total_maps.toLocaleString()}</span></div>
@@ -34,9 +33,7 @@ export async function loadAllCaps(page = 1, serverId = null, search = null) {
 
         const serverParam = currentServerFilter === 'all' ? '' : `&server=${currentServerFilter}`;
         const searchParam = currentSearch ? `&search=${encodeURIComponent(currentSearch)}` : '';
-        const res = await fetch(`/api/caps/allCaps.php?page=${page}${serverParam}${searchParam}`);
-
-        const json = await res.json();
+        const json = await getJson(`/api/caps/allCaps.php?page=${page}${serverParam}${searchParam}`);
         const data = json.data || [];
         const pagination = json.pagination || {};
 
@@ -88,50 +85,14 @@ export async function loadAllCaps(page = 1, serverId = null, search = null) {
 
     } catch (err) {
         console.error("All caps error:", err);
+        renderError("allCaps", err);
     }
 }
 
-export async function initServerFilterCaps() {
-    const btn = document.getElementById("serverFilterBtnCaps");
-    const dropdown = document.getElementById("serverDropdownCaps");
-
-    if (!btn || !dropdown) return;
-
-    try {
-        serversList = await fetchServers();
-
-        let html = '<div class="active" data-server="all">All Servers</div>';
-        serversList.forEach(server => {
-            html += `<div data-server="${Number(server.id)}" data-name="${sanitizeAttr(server.name)}">${renderServer(Number(server.id), server.name)}</div>`;
-        });
-        dropdown.innerHTML = html;
-    } catch (err) {
-        console.error("Failed to load servers:", err);
-    }
-
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-        dropdown.classList.remove('open');
-    });
-
-    dropdown.addEventListener('click', (e) => {
-        const item = e.target.closest('div[data-server]');
-        if (!item) return;
-
-        e.stopPropagation();
-
-        const serverId = item.dataset.server;
-        const serverName = item.dataset.name;
-        loadAllCaps(1, serverId);
-        dropdown.classList.remove('open');
-
-        dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
-        item.classList.add('active');
-
-        btn.innerHTML = serverId === 'all' ? 'All Servers' : renderServer(Number(serverId), serverName);
+export function initServerFilterCaps() {
+    return setupServerFilter({
+        buttonId: "serverFilterBtnCaps",
+        dropdownId: "serverDropdownCaps",
+        onSelect: (serverId) => loadAllCaps(1, serverId)
     });
 }
