@@ -5,7 +5,7 @@ An archive of statistics from recovered legacy servers for the Climb mode in [So
 
 ### Building
 
-Make sure you have [PHP](https://www.php.net) 8.0 (or higher) with the `sqlite3` extension enabled and clone this repository:
+Make sure you have [PHP](https://www.php.net) 8.5.14 (or a newer 8.5.x release) with the `sqlite3` extension enabled and clone this repository:
 
 ```bash
 git clone https://github.com/max-ghz/superclimbstats
