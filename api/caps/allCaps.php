@@ -44,6 +44,7 @@ $totalPages   = ceil($totalRecords / $perPage);
 $allParams = array_merge($params, [$perPage, $offset]);
 $allTypes  = array_merge($types,  [SQLITE3_INTEGER, SQLITE3_INTEGER]);
 
+// Pick the page by id first, so skipped rows are never fully read
 $sql = "
 SELECT
     s.id,
@@ -58,12 +59,18 @@ SELECT
     sv.server AS server,
 
     u.username
-FROM stats s
+FROM (
+    SELECT s.id
+    FROM stats s
+    LEFT JOIN users u ON u.id = s.user_id
+    " . $whereClause . "
+    ORDER BY s.record_date DESC, s.id DESC
+    LIMIT ? OFFSET ?
+) page
+JOIN stats s ON s.id = page.id
 LEFT JOIN users u ON u.id = s.user_id
 LEFT JOIN servers sv ON sv.id = s.server_id
-" . $whereClause . "
-ORDER BY s.record_date DESC
-LIMIT ? OFFSET ?
+ORDER BY s.record_date DESC, s.id DESC
 ";
 
 $result = executePrepared($db, $sql, $allParams, $allTypes);
