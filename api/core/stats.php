@@ -4,7 +4,7 @@ require_once __DIR__ . '/cache.php';
 
 header('Content-Type: application/json');
 
-$serverId = $_GET['server'] ?? 'all';
+$serverId = serverParam();
 
 $key = cacheKey('stats', ['server' => $serverId]);
 $cached = cacheGet($key);

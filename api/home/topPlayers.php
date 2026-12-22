@@ -4,9 +4,9 @@ require_once __DIR__ . '/../core/cache.php';
 
 header('Content-Type: application/json');
 
-$serverId = $_GET['server'] ?? 'all';
-$search   = trim($_GET['search'] ?? '');
-$sort     = $_GET['sort'] ?? 'gold';
+$serverId = serverParam();
+$search   = trim(stringParam('search'));
+$sort     = sortParam();
 
 $key    = cacheKey('topPlayers', ['server' => $serverId, 'search' => $search, 'sort' => $sort]);
 $cached = cacheGet($key);

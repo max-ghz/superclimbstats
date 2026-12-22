@@ -4,9 +4,9 @@ require_once __DIR__ . '/../core/cache.php';
 
 header('Content-Type: application/json');
 
-$page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-$serverId = $_GET['server'] ?? 'all';
-$search = trim($_GET['search'] ?? '');
+$page = pageParam();
+$serverId = serverParam();
+$search = trim(stringParam('search'));
 
 $key = cacheKey('allCaps', ['page' => $page, 'server' => $serverId, 'search' => $search]);
 $cached = cacheGet($key);

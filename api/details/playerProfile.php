@@ -4,9 +4,9 @@ require_once __DIR__ . '/../core/cache.php';
 
 header('Content-Type: application/json');
 
-$username = isset($_GET['username']) ? trim($_GET['username']) : '';
-$page     = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-$serverId = isset($_GET['server']) ? trim($_GET['server']) : 'all';
+$username = trim(stringParam('username'));
+$page     = pageParam();
+$serverId = serverParam();
 
 $isSpecificServer = $serverId !== 'all' && is_numeric($serverId);
 

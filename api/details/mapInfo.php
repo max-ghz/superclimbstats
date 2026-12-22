@@ -5,9 +5,9 @@ require_once __DIR__ . '/../core/cache.php';
 
 header('Content-Type: application/json');
 
-$map      = $_GET['map'] ?? '';
-$page     = max(1, (int)($_GET['page'] ?? 1));
-$serverId = $_GET['server'] ?? 'all';
+$map      = stringParam('map');
+$page     = pageParam();
+$serverId = serverParam();
 
 $isSpecificServer = $serverId !== 'all' && is_numeric($serverId);
 
