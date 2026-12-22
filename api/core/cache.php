@@ -25,8 +25,20 @@ function cacheSet(string $key, mixed $data, int $ttl): void {
         @mkdir(CACHE_DIR, 0700, true);
     }
 
+    if (random_int(1, 50) === 1) cacheSweep();
+
     $entry = json_encode(['expires' => time() + $ttl, 'data' => $data]);
     @file_put_contents(CACHE_DIR . $key . '.json', $entry, LOCK_EX);
+}
+
+// Search and page values are user-controlled, so unread entries would otherwise fill the disk
+function cacheSweep(): void {
+    $files = glob(CACHE_DIR . '*.json') ?: [];
+    $full  = count($files) > 5000;
+    foreach ($files as $file) {
+        // One hour is the longest TTL in use
+        if ($full || (int)@filemtime($file) < time() - 3600) @unlink($file);
+    }
 }
 
 function cacheKey(string $endpoint, array $params = []): string {
