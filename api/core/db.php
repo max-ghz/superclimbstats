@@ -2,58 +2,26 @@
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/config.php';
 
-function getDbConnection() {
-    if (!file_exists(DB_PATH)) {
-        http_response_code(500);
-        echo json_encode(["error" => "DB NOT FOUND"]);
-        exit;
-    }
-
-    $db = new SQLite3(DB_PATH);
-
-    if (!$db) {
-        http_response_code(500);
-        echo json_encode(["error" => "DB OPEN FAILED"]);
-        exit;
-    }
-
+function getDbConnection(): SQLite3 {
+    // The site only reads data, so SQLite refuses any write
+    $db = new SQLite3(DB_PATH, SQLITE3_OPEN_READONLY);
+    $db->enableExceptions(true);
+    $db->busyTimeout(2000);
     return $db;
 }
 
-function executeQuery($db, $sql) {
-    $result = $db->query($sql);
-
-    if (!$result) {
-        http_response_code(500);
-        echo json_encode(["error" => "SQL ERROR"]);
-        exit;
-    }
-
-    return $result;
+function executeQuery(SQLite3 $db, string $sql): SQLite3Result {
+    return $db->query($sql);
 }
 
-function executePrepared($db, $sql, $params = [], $types = []) {
+function executePrepared(SQLite3 $db, string $sql, array $params = [], array $types = []): SQLite3Result {
     $stmt = $db->prepare($sql);
-
-    if (!$stmt) {
-        http_response_code(500);
-        echo json_encode(["error" => "SQL ERROR"]);
-        exit;
-    }
 
     foreach ($params as $i => $val) {
         $stmt->bindValue($i + 1, $val, $types[$i] ?? SQLITE3_TEXT);
     }
 
-    $result = $stmt->execute();
-
-    if (!$result) {
-        http_response_code(500);
-        echo json_encode(["error" => "SQL ERROR"]);
-        exit;
-    }
-
-    return $result;
+    return $stmt->execute();
 }
 
 function escapeLike(string $value): string {
