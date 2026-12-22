@@ -151,6 +151,15 @@ input[type="submit"] {
     color: #da3633;
 }
 
+.player-medals .row {
+    grid-template-columns:
+        80px   /* Medal */
+        250px  /* Map */
+        120px  /* Time */
+        200px  /* Server */
+        1fr;   /* Date */
+}
+
 .cell {
     padding: 4px 6px;
 }
@@ -337,6 +346,11 @@ input[type="submit"] {
 
 .profile-detail-line {
     margin-bottom: 4px;
+}
+
+.profile-medals a {
+    margin: 0 6px;
+    color: inherit;
 }
 
 .profile-server {

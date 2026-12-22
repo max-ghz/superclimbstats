@@ -37,6 +37,12 @@ export async function loadPlayerProfile(username, page = 1, serverId = null) {
     }
 }
 
+function medalsUrl(username, medal) {
+    const params = new URLSearchParams({ username, medal });
+    if (currentServerFilter !== 'all') params.set('server', currentServerFilter);
+    return sanitize(`medals.html?${params}`);
+}
+
 function renderPlayerInfo(player, servers) {
     const container = document.getElementById("playerInfo");
 
@@ -80,15 +86,21 @@ function renderPlayerInfo(player, servers) {
                 <div class="profile-detail-line">${serversHtml}</div>
                 <div class="profile-detail-line">Member since: ${formatDate(player.created_at)}</div>
                 <div class="profile-stat-line">Last Active: ${formatDate(player.last_active_at)}</div>
-                <div>
-                    <img src="images/tables/medal-gold.png" alt="gold" class="medal-img">
-                    <strong>${sanitize(player.gold ?? 0)}</strong>
+                <div class="profile-medals">
+                    <a href="${medalsUrl(player.username, 'gold')}" title="Show gold medals">
+                        <img src="images/tables/medal-gold.png" alt="gold" class="medal-img">
+                        <strong>${sanitize(player.gold ?? 0)}</strong>
+                    </a>
                     &nbsp;
-                    <img src="images/tables/medal-silver.png" alt="silver" class="medal-img">
-                    <strong>${sanitize(player.silver ?? 0)}</strong>
+                    <a href="${medalsUrl(player.username, 'silver')}" title="Show silver medals">
+                        <img src="images/tables/medal-silver.png" alt="silver" class="medal-img">
+                        <strong>${sanitize(player.silver ?? 0)}</strong>
+                    </a>
                     &nbsp;
-                    <img src="images/tables/medal-bronze.png" alt="bronze" class="medal-img">
-                    <strong>${sanitize(player.bronze ?? 0)}</strong>
+                    <a href="${medalsUrl(player.username, 'bronze')}" title="Show bronze medals">
+                        <img src="images/tables/medal-bronze.png" alt="bronze" class="medal-img">
+                        <strong>${sanitize(player.bronze ?? 0)}</strong>
+                    </a>
                 </div>
             </div>
             <div>
