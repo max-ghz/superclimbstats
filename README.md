@@ -19,6 +19,7 @@ Create database schema and run the development server:
 ```bash
 sqlite3 global.db < scripts/SCHEMA.sql
 sqlite3 global.db < scripts/MOCK_DATA.sql
+python scripts/recount.py global.db
 php -S localhost:8000 router.php
 ```
 
