@@ -5,8 +5,7 @@ require_once __DIR__ . '/cache.php';
 header('Content-Type: application/json');
 
 $key = cacheKey('servers');
-$cached = cacheGet($key);
-if ($cached !== null) { echo json_encode($cached); exit; }
+serveCached($key);
 
 $db = getDbConnection();
 

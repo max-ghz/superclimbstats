@@ -7,8 +7,7 @@ header('Content-Type: application/json');
 $serverId = serverParam();
 
 $key = cacheKey('stats', ['server' => $serverId]);
-$cached = cacheGet($key);
-if ($cached !== null) { echo json_encode($cached); exit; }
+serveCached($key);
 
 $db = getDbConnection();
 

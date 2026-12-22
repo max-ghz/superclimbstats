@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../core/db.php';
 require_once __DIR__ . '/../core/cache.php';
+require_once __DIR__ . '/../core/queries.php';
 
 header('Content-Type: application/json');
 
@@ -12,8 +13,7 @@ $serverId = serverParam();
 $isSpecificServer = $serverId !== 'all' && is_numeric($serverId);
 
 $key    = cacheKey('mapInfo', ['map' => $map, 'page' => $page, 'server' => $serverId]);
-$cached = cacheGet($key);
-if ($cached !== null) { echo json_encode($cached); exit; }
+serveCached($key);
 
 $db = getDbConnection();
 
@@ -32,7 +32,6 @@ if ($isSpecificServer) {
 $countResult = $stmt->execute();
 $totalRow    = $countResult->fetchArray(SQLITE3_ASSOC);
 $total       = $totalRow['total'] ?? 0;
-$totalPages  = max(1, ceil($total / $limit));
 
 $serverJoinWhere = $isSpecificServer ? "AND s.server_id = ?" : "";
 
@@ -50,7 +49,7 @@ FROM stats s
 LEFT JOIN users u ON u.id = s.user_id
 LEFT JOIN servers sv ON sv.id = s.server_id
 WHERE s.map_name = ? $serverJoinWhere
-ORDER BY s.record_time ASC, s.id ASC
+ORDER BY s.record_time ASC, s.record_date ASC, s.id ASC
 LIMIT ? OFFSET ?
 ";
 
@@ -65,23 +64,11 @@ $stmt->bindValue($idx,   $offset, SQLITE3_INTEGER);
 
 $result = $stmt->execute();
 
-$data = [];
-while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-    $row['status'] = match ((int)$row['status']) {
-        1 => "VALID",
-        2 => "INVALID",
-        default => "UNKNOWN"
-    };
-    $data[] = $row;
-}
+$data = withStatusLabels(fetchAll($result));
 
 $response = [
     'data' => $data,
-    'pagination' => [
-        'currentPage'  => $page,
-        'totalPages'   => $totalPages,
-        'totalRecords' => $total
-    ]
+    'pagination' => paginationInfo($page, $total, $limit)
 ];
 
 cacheSet($key, $response, 300);

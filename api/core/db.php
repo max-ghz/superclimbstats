@@ -35,3 +35,12 @@ function fetchAll($result) {
     }
     return $data;
 }
+
+function paginationInfo(int $page, int $totalRecords, int $perPage): array {
+    return [
+        'currentPage'  => $page,
+        'totalPages'   => (int)ceil($totalRecords / $perPage),
+        'totalRecords' => $totalRecords,
+        'perPage'      => $perPage
+    ];
+}

@@ -19,6 +19,15 @@ function cacheGet(string $key): mixed {
     return $entry['data'];
 }
 
+/** Sends the cached response and ends the request, does nothing if there is none. */
+function serveCached(string $key): void {
+    $cached = cacheGet($key);
+    if ($cached !== null) {
+        echo json_encode($cached);
+        exit;
+    }
+}
+
 function cacheSet(string $key, mixed $data, int $ttl): void {
     if (!preg_match('/^[a-f0-9]{32}$/', $key)) return;
     if (!is_dir(CACHE_DIR)) {

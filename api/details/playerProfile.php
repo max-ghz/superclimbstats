@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../core/db.php';
 require_once __DIR__ . '/../core/cache.php';
+require_once __DIR__ . '/../core/queries.php';
 
 header('Content-Type: application/json');
 
@@ -11,8 +12,7 @@ $serverId = serverParam();
 $isSpecificServer = $serverId !== 'all' && is_numeric($serverId);
 
 $key    = cacheKey('playerProfile', ['username' => $username, 'page' => $page, 'server' => $serverId]);
-$cached = cacheGet($key);
-if ($cached !== null) { echo json_encode($cached); exit; }
+serveCached($key);
 
 $db = getDbConnection();
 
@@ -101,6 +101,15 @@ $resultRank     = $stmtRank->execute();
 $rankData       = $resultRank->fetchArray(SQLITE3_ASSOC);
 $player['rank'] = $rankData['rank'];
 
+// Playtime rank follows the selected server
+$playtimeSql = $isSpecificServer
+    ? "SELECT COUNT(*) + 1 AS rank FROM server_profiles WHERE server_id = ? AND playtime > ?"
+    : "SELECT COUNT(*) + 1 AS rank FROM (SELECT 1 FROM server_profiles GROUP BY user_id HAVING SUM(playtime) > ?)";
+$playtimeParams = $isSpecificServer ? [(int)$serverId, $player['playtime']] : [$player['playtime']];
+$playtimeRank   = executePrepared($db, $playtimeSql, $playtimeParams, [SQLITE3_INTEGER, SQLITE3_INTEGER]);
+
+$player['playtime_rank'] = $player['playtime'] > 0 ? $playtimeRank->fetchArray(SQLITE3_ASSOC)['rank'] : null;
+
 // All server profiles for this player (always full list for the dropdown)
 $serversSql = "
     SELECT
@@ -139,7 +148,6 @@ if ($isSpecificServer) {
 }
 $countData    = $stmtCount->execute()->fetchArray(SQLITE3_ASSOC);
 $totalRecords = $countData['total'];
-$totalPages   = ceil($totalRecords / $perPage);
 
 $capsSql = "
     WITH map_counts AS (
@@ -175,28 +183,13 @@ $stmtCaps->bindValue(':offset',     $offset,       SQLITE3_INTEGER);
 if ($isSpecificServer) {
     $stmtCaps->bindValue(':server_id_caps', intval($serverId), SQLITE3_INTEGER);
 }
-$resultCaps = $stmtCaps->execute();
-
-$caps = [];
-while ($row = $resultCaps->fetchArray(SQLITE3_ASSOC)) {
-    $row['status'] = match ((int)$row['status']) {
-        1 => "VALID",
-        2 => "INVALID",
-        default => "UNKNOWN"
-    };
-    $caps[] = $row;
-}
+$caps = withStatusLabels(fetchAll($stmtCaps->execute()));
 
 $response = [
     'player'     => $player,
     'servers'    => $servers,
     'caps'       => $caps,
-    'pagination' => [
-        'currentPage'  => $page,
-        'totalPages'   => $totalPages,
-        'totalRecords' => $totalRecords,
-        'perPage'      => $perPage
-    ]
+    'pagination' => paginationInfo($page, $totalRecords, $perPage)
 ];
 
 cacheSet($key, $response, 300);
