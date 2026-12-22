@@ -118,7 +118,7 @@ $serversSql = "
     FROM server_profiles sp
     JOIN servers s ON s.id = sp.server_id
     WHERE sp.user_id = :user_id
-    ORDER BY sp.gold DESC
+    ORDER BY sp.gold DESC, sp.server_id ASC
 ";
 
 $stmtServers   = $db->prepare($serversSql);
@@ -163,7 +163,7 @@ $capsSql = "
     LEFT JOIN servers sv ON sv.id = s.server_id
     LEFT JOIN map_counts mc ON mc.map_name = s.map_name
     WHERE s.user_id = :user_id $serverCapFilter
-    ORDER BY s.record_date DESC
+    ORDER BY s.record_date DESC, s.id DESC
     LIMIT :limit OFFSET :offset
 ";
 

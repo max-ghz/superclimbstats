@@ -50,7 +50,7 @@ FROM stats s
 LEFT JOIN users u ON u.id = s.user_id
 LEFT JOIN servers sv ON sv.id = s.server_id
 WHERE s.map_name = ? $serverJoinWhere
-ORDER BY s.record_time ASC
+ORDER BY s.record_time ASC, s.id ASC
 LIMIT ? OFFSET ?
 ";
 

@@ -54,7 +54,7 @@ if ($isSpecificServer) {
         JOIN server_profiles sp ON sp.user_id = u.id
         JOIN servers s ON s.id = sp.server_id
         $whereClause
-        ORDER BY $orderBy
+        ORDER BY $orderBy, u.id ASC
         LIMIT 10
     ";
 } else {
@@ -79,7 +79,7 @@ if ($isSpecificServer) {
         JOIN server_profiles sp ON sp.user_id = u.id
         $whereClause
         GROUP BY u.id
-        ORDER BY $orderBy
+        ORDER BY $orderBy, u.id ASC
         LIMIT 10
     ";
 }

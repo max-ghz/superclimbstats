@@ -39,7 +39,7 @@ FROM stats s
 LEFT JOIN users u ON u.id = s.user_id
 LEFT JOIN servers sv ON sv.id = s.server_id
 $whereClause
-ORDER BY s.record_date DESC
+ORDER BY s.record_date DESC, s.id DESC
 LIMIT 10
 ";
 

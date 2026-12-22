@@ -65,7 +65,7 @@ if ($isSpecificServer) {
         JOIN server_profiles sp ON sp.user_id = u.id
         JOIN servers s ON s.id = sp.server_id
         $whereClause
-        ORDER BY $orderBy
+        ORDER BY $orderBy, u.id ASC
         LIMIT ? OFFSET ?
     ";
 } else {
@@ -101,7 +101,7 @@ if ($isSpecificServer) {
         LEFT JOIN servers sv ON sv.id = sp.server_id
         $whereClause
         GROUP BY u.id
-        ORDER BY $orderBy
+        ORDER BY $orderBy, u.id ASC
         LIMIT ? OFFSET ?
     ";
 }
