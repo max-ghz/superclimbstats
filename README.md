@@ -29,6 +29,6 @@ The router blocks access to files such as `global.db`. Without it, the developme
 - [ ] 404 Not Found page
 - [ ] Webkit scrollbar
 - [ ] Playtime ranking
-- [ ] Events page where players can see when they gained or lost a medal.
+- [x] Events page where players can see when they gained or lost a medal.
 - [ ] Medal list where players can view all of their earned medals.
 - [ ] After verifying and deleting the records, ensure that `recount.py` follows the defined counting standards.

@@ -115,6 +115,42 @@ input[type="submit"] {
         200px; /* Date */
 }
 
+.events,
+.player-medals {
+    margin-bottom: 14px;
+}
+
+.events .row {
+    grid-template-columns:
+        40px   /* Arrow */
+        250px  /* Player */
+        230px  /* Map */
+        110px  /* Medal */
+        1fr;   /* Date */
+}
+
+.events .row.gained {
+    background: rgba(46, 160, 67, 0.12);
+}
+
+.events .row.lost {
+    background: rgba(218, 54, 51, 0.12);
+}
+
+.event-arrow {
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.gained .event-arrow {
+    color: #2ea043;
+}
+
+.lost .event-arrow {
+    color: #da3633;
+}
+
 .cell {
     padding: 4px 6px;
 }
