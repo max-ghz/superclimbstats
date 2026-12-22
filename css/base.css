@@ -88,15 +88,6 @@ html.dark body .row.alt {
     background: #2a2a2a;
 }
 
-html.dark body .server-info {
-    background: #252525;
-    border-color: #444;
-}
-
-html.dark body .si-value {
-    color: #c8c8c8;
-}
-
 html.dark body .stats-bar {
     color: #c8c8c8;
 }
@@ -133,4 +124,43 @@ html.dark body .server-addr-row {
 html.dark body #theme-toggle {
     border-color: #555;
     color: #c8c8c8;
+}
+
+:root {
+    --scrollbar-track: #d5d9de;
+    --scrollbar-thumb: #4f6f8c;
+    --scrollbar-thumb-hover: #35516b;
+}
+
+html.dark {
+    --scrollbar-track: #1e1e1e;
+    --scrollbar-thumb: #555;
+    --scrollbar-thumb-hover: #777;
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 6px;
+    background: var(--scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+/* Firefox only: in Chrome these properties would disable the rules above */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
 }

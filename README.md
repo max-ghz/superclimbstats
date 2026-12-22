@@ -27,7 +27,7 @@ The router blocks access to files such as `global.db`. Without it, the developme
 
 ## Roadmap
 - [x] 404 Not Found page
-- [ ] Webkit scrollbar
+- [x] Webkit scrollbar
 - [x] Playtime ranking
 - [x] Events page where players can see when they gained or lost a medal.
 - [x] Medal list where players can view all of their earned medals.
