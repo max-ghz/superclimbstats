@@ -1,5 +1,6 @@
-import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
+import { formatDate } from '../utils/formatters.js';
+import { renderServer, renderError } from '../utils/renderers.js';
+import { renderCapsTable, renderMapLink } from '../utils/tables.js';
 import { sanitize } from '../utils/sanitize.js';
 import { renderPagination } from '../utils/pagination.js';
 import { getJson } from '../api/core/apiClient.js';
@@ -42,8 +43,13 @@ function renderPlayerInfo(player, servers) {
     // Servers display line
     let serversHtml;
     if (currentServerFilter === 'all') {
-        const parts = servers.map(s => renderServer(s.server_id, s.server)).join('&nbsp;&nbsp;');
-        serversHtml = `Servers: ${parts || '-'}`;
+        const perLine = 3;
+        const parts = servers.map(s => `<span class="profile-server">${renderServer(s.server_id, s.server)}</span>`);
+        const lines = [];
+        for (let i = 0; i < parts.length; i += perLine) {
+            lines.push(parts.slice(i, i + perLine).join('&nbsp; '));
+        }
+        serversHtml = `Servers: ${lines.join('<br>') || '-'}`;
     } else {
         const srv = servers.find(s => String(s.server_id) === String(currentServerFilter));
         serversHtml = `Server: ${srv ? renderServer(srv.server_id, srv.server) : '-'}`;
@@ -77,19 +83,21 @@ function renderPlayerInfo(player, servers) {
                 <div>
                     <img src="images/tables/medal-gold.png" alt="gold" class="medal-img">
                     <strong>${sanitize(player.gold ?? 0)}</strong>
-                    &nbsp;&nbsp;
+                    &nbsp;
                     <img src="images/tables/medal-silver.png" alt="silver" class="medal-img">
                     <strong>${sanitize(player.silver ?? 0)}</strong>
-                    &nbsp;&nbsp;
+                    &nbsp;
                     <img src="images/tables/medal-bronze.png" alt="bronze" class="medal-img">
                     <strong>${sanitize(player.bronze ?? 0)}</strong>
                 </div>
             </div>
-            <div class="sort-wrapper">
-                <span>Sort by:</span>
-                <div class="sort-select">
-                    <button class="sort-trigger" id="profileServerBtn" type="button">${sanitize(btnLabel)}</button>
-                    <div class="sort-options" id="profileServerDropdown">${dropdownHtml}</div>
+            <div>
+                <div class="sort-wrapper">
+                    <span>Sort by:</span>
+                    <div class="sort-select">
+                        <button class="sort-trigger" id="profileServerBtn" type="button">${sanitize(btnLabel)}</button>
+                        <div class="sort-options" id="profileServerDropdown">${dropdownHtml}</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -128,35 +136,8 @@ function renderPlayerCaps(caps) {
         return;
     }
 
-    let html = `
-        <div class="row header">
-            <div class="cell">Map</div>
-            <div class="cell">Total Scores</div>
-            <div class="cell">Cap Time</div>
-            <div class="cell">Status</div>
-            <div class="cell"></div>
-            <div class="cell">Team</div>
-            <div class="cell">Server</div>
-            <div class="cell">Time and Date</div>
-        </div>
-    `;
-
-    caps.forEach((r, i) => {
-        html += `
-            <div class="row ${i % 2 ? "alt" : ""}">
-                <div class="cell">
-                    <a href="map.html?map=${encodeURIComponent(r.map_name ?? "")}">${sanitize(r.map_name ?? "-")}</a>
-                </div>
-                <div class="cell">${sanitize(r.map_caps_count ?? 1)}</div>
-                <div class="cell">${formatTime(r.record_time)}</div>
-                <div class="cell">${renderStatus(r.status)}</div>
-                <div class="cell">${renderPosition(r.position)}</div>
-                <div class="cell">${renderTeam(r.team)}</div>
-                <div class="cell">${renderServer(r.server_id, r.server)}</div>
-                <div class="cell">${formatDate(r.record_date)}</div>
-            </div>
-        `;
-    });
-
-    container.innerHTML = html;
+    container.innerHTML = renderCapsTable(caps, ['Map', 'Total Scores'], (r) => [
+        renderMapLink(r.map_name),
+        sanitize(r.map_caps_count ?? 1)
+    ]);
 }

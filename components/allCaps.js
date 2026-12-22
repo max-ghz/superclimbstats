@@ -1,11 +1,9 @@
-import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
+import { renderError } from '../utils/renderers.js';
+import { renderMapPlayerCaps } from '../utils/tables.js';
 import { renderPagination } from '../utils/pagination.js';
 import { getJson } from '../api/core/apiClient.js';
 import { setupServerFilter } from '../utils/serverFilter.js';
-import { sanitize } from '../utils/sanitize.js';
 
-let currentPage = 1;
 let currentServerFilter = 'all';
 let currentSearch = '';
 
@@ -27,7 +25,6 @@ export async function loadCapsStats(serverId = 'all') {
 
 export async function loadAllCaps(page = 1, serverId = null, search = null) {
     try {
-        currentPage = page;
         if (serverId !== null) currentServerFilter = serverId;
         if (search !== null) currentSearch = search;
 
@@ -44,39 +41,7 @@ export async function loadAllCaps(page = 1, serverId = null, search = null) {
 
         const container = document.getElementById("allCaps");
 
-        let html = `
-        <div class="row header">
-            <div class="cell">Map</div>
-            <div class="cell">Player</div>
-            <div class="cell">Cap Time</div>
-            <div class="cell">Status</div>
-            <div class="cell"></div>
-            <div class="cell">Team</div>
-            <div class="cell">Server</div>
-            <div class="cell">Time and Date</div>
-        </div>
-        `;
-
-        data.forEach((r, i) => {
-            html += `
-            <div class="row ${i % 2 ? "alt" : ""}">
-                <div class="cell">
-                    <a href="map.html?map=${encodeURIComponent(r.map_name ?? "")}">${sanitize(r.map_name ?? "-")}</a>
-                </div>
-                <div class="cell">
-                    <a href="profile.html?username=${encodeURIComponent(r.username ?? "")}${currentServerFilter !== 'all' ? `&server=${encodeURIComponent(currentServerFilter)}` : ''}">${sanitize(r.username ?? "-")}</a>
-                </div>
-                <div class="cell">${formatTime(r.record_time)}</div>
-                <div class="cell">${renderStatus(r.status)}</div>
-                <div class="cell">${renderPosition(r.position)}</div>
-                <div class="cell">${renderTeam(r.team)}</div>
-                <div class="cell">${renderServer(r.server_id, r.server)}</div>
-                <div class="cell">${formatDate(r.record_date)}</div>
-            </div>
-            `;
-        });
-
-        container.innerHTML = html;
+        container.innerHTML = renderMapPlayerCaps(data, currentServerFilter);
 
         renderPagination({
             pagination,

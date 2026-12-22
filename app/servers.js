@@ -1,8 +1,7 @@
 import './theme.js';
-import { formatTime, formatDate } from '../utils/formatters.js';
-import { renderStatus, renderPosition, renderTeam, renderServer, renderError } from '../utils/renderers.js';
+import { SERVER_FLAGS, renderError } from '../utils/renderers.js';
+import { renderMapPlayerCaps } from '../utils/tables.js';
 import { getJson, fetchServers, fetchInitialCaps } from '../api/core/apiClient.js';
-import { sanitize } from '../utils/sanitize.js';
 
 const SERVER_INFO = {
     1: { ip: 'unknown',        port: null, since: '2007-11-09 02:00:00',  shutdown: '2008-04-16 11:22:58',   fullyRestored: 'True',  owner: 'BombSki' },
@@ -11,15 +10,6 @@ const SERVER_INFO = {
     4: { ip: '85.214.69.82',   port: 23073, since: 'unknown',             shutdown: '2013-10-01 10:57:54',   fullyRestored: 'False', owner: 'Spotix' },
     5: { ip: '209.141.52.123', port: 65401, since: '2008-07-10 02:20:37', shutdown: '2013-10-03 04:41:26',   fullyRestored: 'False', owner: 'Swine Bloo' },
     6: { ip: '80.72.37.10',    port: 23076, since: '2009-12-17 12:59:37', shutdown: '2017-06-10 02:00:00',   fullyRestored: 'True',  owner: 'helloer & Bonecrusher' },
-};
-
-const SERVER_FLAGS = {
-    1: "us.gif",
-    2: "pl.gif",
-    3: "gb.gif",
-    4: "de.gif",
-    5: "us.gif",
-    6: "pl.gif"
 };
 
 async function loadServerStats(serverId = 'all') {
@@ -86,21 +76,6 @@ async function loadServerLatestCaps(serverId = 'all', serverInfo = null) {
             return;
         }
 
-        let rows = '';
-        data.forEach((r, i) => {
-            rows += `
-            <div class="row ${i % 2 ? 'alt' : ''}">
-                <div class="cell"><a href="map.html?map=${encodeURIComponent(r.map_name ?? '')}">${sanitize(r.map_name ?? '-')}</a></div>
-                <div class="cell"><a href="profile.html?username=${encodeURIComponent(r.username ?? '')}">${sanitize(r.username ?? '-')}</a></div>
-                <div class="cell">${formatTime(r.record_time)}</div>
-                <div class="cell">${renderStatus(r.status)}</div>
-                <div class="cell">${renderPosition(r.position)}</div>
-                <div class="cell">${renderTeam(r.team)}</div>
-                <div class="cell">${renderServer(r.server_id, r.server)}</div>
-                <div class="cell">${formatDate(r.record_date)}</div>
-            </div>`;
-        });
-
         const addrBlock = serverInfo ? `
             <div class="server-addr-block">
                 <div class="server-addr-row"><strong>Since: ${serverInfo.since}</strong></div>
@@ -114,19 +89,7 @@ async function loadServerLatestCaps(serverId = 'all', serverInfo = null) {
                     <img src="images/fonts/initial-caps.png" alt="Latest Caps">
                 </div>
                 ${addrBlock}
-                <div class="statsbox">
-                    <div class="row header">
-                        <div class="cell">Map</div>
-                        <div class="cell">Player</div>
-                        <div class="cell">Cap Time</div>
-                        <div class="cell">Status</div>
-                        <div class="cell"></div>
-                        <div class="cell">Team</div>
-                        <div class="cell">Server</div>
-                        <div class="cell">Time and Date</div>
-                    </div>
-                    ${rows}
-                </div>
+                <div class="statsbox">${renderMapPlayerCaps(data)}</div>
             </section>`;
     } catch (err) {
         console.error('Server latest caps error:', err);

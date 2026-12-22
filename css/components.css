@@ -12,33 +12,6 @@
     font-weight: bold;
 }
 
-.server-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 10px;
-    padding: 10px 14px;
-    border: 1px solid #d0d0d0;
-    background: #f4f4f4;
-    font-size: 11px;
-}
-
-.server-info-row {
-    display: flex;
-    gap: 10px;
-}
-
-.si-label {
-    flex-shrink: 0;
-    width: 80px;
-    font-weight: bold;
-    color: var(--color-gray);
-}
-
-.si-value {
-    color: #222;
-}
-
 form {
     display: flex;
     align-items: center;
@@ -146,18 +119,6 @@ input[type="submit"] {
     padding: 4px 6px;
 }
 
-.medals {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.medal {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
 .medal img {
     width: 25px;
     height: 20px;
@@ -241,6 +202,7 @@ input[type="submit"] {
 .tabs {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 2px;
     padding: 6px 6px 0 6px;
 }
@@ -250,9 +212,9 @@ input[type="submit"] {
     top: 1px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     margin-bottom: 15px;
-    padding: 6px 10px;
+    padding: 6px;
     border: 1px solid #bcbcbc;
     border-bottom: none;
     border-top-left-radius: 5px;
@@ -262,6 +224,7 @@ input[type="submit"] {
     font-family: inherit;
     font-size: 10px;
     color: #444;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -340,6 +303,10 @@ input[type="submit"] {
     margin-bottom: 4px;
 }
 
+.profile-server {
+    white-space: nowrap;
+}
+
 .medal-img {
     vertical-align: middle;
     width: 25px;
@@ -360,10 +327,6 @@ input[type="submit"] {
     gap: 6px;
     font-size: 20px;
     font-weight: bold;
-    margin-bottom: 4px;
-}
-
-.server-line {
     margin-bottom: 4px;
 }
 

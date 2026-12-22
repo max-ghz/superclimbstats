@@ -2,7 +2,7 @@ import { fetchServers } from '../api/core/apiClient.js';
 import { renderServer } from './renderers.js';
 import { sanitize } from './sanitize.js';
 
-export async function setupServerFilter({ buttonId, dropdownId, onSelect }) {
+export async function setupServerFilter({ buttonId, dropdownId, onSelect, selected = 'all' }) {
     const btn = document.getElementById(buttonId);
     const dropdown = document.getElementById(dropdownId);
 
@@ -16,6 +16,9 @@ export async function setupServerFilter({ buttonId, dropdownId, onSelect }) {
             html += `<div data-server="${Number(server.id)}" data-name="${sanitize(server.name)}">${renderServer(Number(server.id), server.name)}</div>`;
         });
         dropdown.innerHTML = html;
+
+        const initial = [...dropdown.children].find(d => d.dataset.server === String(selected));
+        if (initial) markSelected(btn, dropdown, initial);
     } catch (err) {
         console.error("Failed to load servers:", err);
     }
@@ -35,14 +38,16 @@ export async function setupServerFilter({ buttonId, dropdownId, onSelect }) {
 
         e.stopPropagation();
 
-        const serverId = item.dataset.server;
-        const serverName = item.dataset.name;
-        onSelect(serverId);
+        onSelect(item.dataset.server);
         dropdown.classList.remove('open');
-
-        dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
-        item.classList.add('active');
-
-        btn.innerHTML = serverId === 'all' ? 'All Servers' : renderServer(Number(serverId), serverName);
+        markSelected(btn, dropdown, item);
     });
+}
+
+function markSelected(btn, dropdown, item) {
+    dropdown.querySelectorAll('div[data-server]').forEach(d => d.classList.remove('active'));
+    item.classList.add('active');
+
+    const { server, name } = item.dataset;
+    btn.innerHTML = server === 'all' ? 'All Servers' : renderServer(Number(server), name);
 }

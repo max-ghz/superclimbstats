@@ -1,5 +1,14 @@
 import { sanitize } from './sanitize.js';
 
+export const SERVER_FLAGS = {
+    1: "us.gif",
+    2: "pl.gif",
+    3: "gb.gif",
+    4: "de.gif",
+    5: "us.gif",
+    6: "pl.gif"
+};
+
 export function renderError(containerId, err) {
     const container = document.getElementById(containerId);
     if (container) container.innerHTML = `<p class="text-error">Failed to load data: ${sanitize(err.message)}</p>`;
@@ -28,20 +37,11 @@ export function renderStatus(status) {
 }
 
 export function renderServer(serverId, serverName) {
-    const flags = {
-        1: "us.gif",
-        2: "pl.gif",
-        3: "gb.gif",
-        4: "de.gif",
-        5: "us.gif",
-        6: "pl.gif"
-    };
-
     if (serverId == null) {
         return `<img src="images/tables/--.gif" alt="combined"> Combined`;
     }
 
-    const flag = flags[serverId];
+    const flag = SERVER_FLAGS[serverId];
     const safeName = sanitize(serverName ?? "-");
 
     if (!flag) {
