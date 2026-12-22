@@ -1,0 +1,21 @@
+Options -Indexes
+DirectoryIndex index.html
+
+# Hidden files (.git, .env), maintenance scripts and internal PHP files
+RedirectMatch 404 "/\.(?!well-known/)"
+RedirectMatch 404 "(?i)^/scripts(/|$)"
+RedirectMatch 404 "(?i)^/router\.php"
+RedirectMatch 404 "(?i)^/api/core/(bootstrap|cache|config|db)\.php"
+
+# Databases (including SQLite side files), dumps, logs and docs
+<FilesMatch "(?i)\.((db|sqlite3?)(-(wal|shm|journal))?|sql|py|log|md|bak)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header unset X-Powered-By
+</IfModule>

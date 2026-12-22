@@ -19,8 +19,10 @@ Create database schema and run the development server:
 ```bash
 sqlite3 global.db < scripts/SCHEMA.sql
 sqlite3 global.db < scripts/MOCK_DATA.sql
-php -S localhost:8000
+php -S localhost:8000 router.php
 ```
+
+The router blocks access to files such as `global.db`. Without it, the development server lets anyone download them. Do not use the development server in production.
 
 ## Roadmap
 - [ ] 404 Not Found page
