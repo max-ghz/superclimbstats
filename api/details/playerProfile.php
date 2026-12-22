@@ -16,7 +16,7 @@ if ($cached !== null) { echo json_encode($cached); exit; }
 
 $db = getDbConnection();
 
-if (empty($username)) {
+if ($username === '') {
     http_response_code(400);
     echo json_encode(["error" => "Username parameter is required"]);
     exit;
